@@ -1,0 +1,17 @@
+name: Build and probe
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build
+        shell: pwsh
+        run: .\Build-Generator.ps1 -CleanConfigure
+      - name: Probe bundled presets
+        shell: pwsh
+        run: .\Generate-All.ps1 -ProbeOnly

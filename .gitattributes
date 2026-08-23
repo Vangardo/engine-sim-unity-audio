@@ -1,0 +1,4 @@
+* text=auto
+*.wav binary
+*.exe binary
+*.png binary

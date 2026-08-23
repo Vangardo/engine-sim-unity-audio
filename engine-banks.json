@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sampleRate": 48000,
+  "rpmPoints": 7,
+  "loads": [0.0, 0.45, 1.0],
+  "stabilizeSeconds": 0.75,
+  "captureSeconds": 2.2,
+  "startup": {
+    "crankSeconds": 0.55,
+    "catchSeconds": 1.45,
+    "settleSeconds": 4.5
+  },
+  "engines": [
+    {
+      "moduleId": "engine_l1",
+      "displayName": "Compact L1 MK1 Diesel",
+      "preset": "Presets/mk1.mr",
+      "entry": "diesel",
+      "fallbackIdleRpm": 550,
+      "idleRpm": 550,
+      "rpms": [550, 900, 1300, 1700, 2100, 2500, 2850]
+    },
+    {
+      "moduleId": "engine_h2",
+      "displayName": "Torque H2 V-Twin",
+      "preset": "Presets/torque_h2_vtwin.mr",
+      "entry": "kohler_ch750",
+      "fallbackIdleRpm": 1600,
+      "idleRpm": 1600,
+      "rpms": [1600, 1900, 2200, 2500, 2800, 3100, 3450]
+    },
+    {
+      "moduleId": "engine_m3",
+      "displayName": "Turbine M3 Ford GAC V12",
+      "preset": "Presets/ford_gac.mr",
+      "entry": "ford_gac",
+      "fallbackIdleRpm": 430,
+      "idleRpm": 430,
+      "rpms": [430, 800, 1200, 1600, 2000, 2400, 2700]
+    },
+    {
+      "moduleId": "engine_bh",
+      "displayName": "Black Hawk D12 Heavy V12",
+      "preset": "Presets/d12_black_hawk.mr",
+      "entry": "eng",
+      "fallbackIdleRpm": 500,
+      "idleRpm": 500,
+      "rpms": [500, 700, 900, 1100, 1300, 1500, 1650]
+    },
+    {
+      "moduleId": "engine_racing",
+      "displayName": "Racing MTU 10V 890",
+      "preset": "Presets/mtu_10v_890.mr",
+      "entry": "Engine",
+      "fallbackIdleRpm": 713,
+      "idleRpm": 713,
+      "rpms": [713, 1100, 1500, 1900, 2300, 2700, 3000]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+/build/
+/bin/
+/GeneratedBanks/
+/ThirdParty/engine-sim-runtime/engine_audio_main.mr
+/ThirdParty/engine-sim-runtime/error_log.log
+/ThirdParty/win_flex_bison-*.zip
+*.user
+*.vcxproj.user

@@ -1,0 +1,586 @@
+/*
+{
+   "engine":{
+      "es_version":"V0.1.14A",
+      "name":"D12 A Diesel V12 (MAZ-525) 1951",
+      "catalog_id":521,
+      "yt_handle":null,
+      "enable_update":true,
+      "description":[
+         "This big diesel is a child of V-2 engine from a T-34 tank.",
+         "Slightly detuned 300 HP version of this engine powered first soviet quarry trucks MAZ-525.",
+         "And slightly modified version of this engine powered MAZ-537 artillery tractors.",
+         "Real diesels don't have spark plugs, so this is a very approximate simulation, I had to change fuel properties in order to simulate diesel."
+      ]
+   }
+}
+*/
+
+// Engine Sim V0.1.14A
+// Д12 А
+// d12.mr
+// Created by oror 2023
+// 1-12-5-8-3-10-6-7-2-11-4-9
+
+import "engine_sim.mr"
+
+units units()
+constants constants()
+impulse_response_library ir_lib()
+
+label bore(150.0)
+label stroke(180.0) // 186.7 right bank
+label compression_ratio(14.5) // 14 left bank 15 right bank
+label con_rod(320.0)
+label s_con_rod(238.4)
+label slave_rod_throw(82.0)
+label compression_height(75.3 * units.mm)
+label intake_valve_diameter(54.0)
+label exhaust_valve_diameter(50.0)
+label intake_valves(2.0)
+label exhaust_valves(2.0)
+
+label cyl(12.0)
+label row(2.0)
+label cycle(2.0 * 360.0 * units.deg)
+label vee(60.0 * units.deg)
+label rot(2.0 * (360.0 / cyl) * units.deg)
+label rot90(90.0 * units.deg)
+label rot180(180.0 * units.deg)
+label rot360(360.0 * units.deg)
+
+label volume(38.170) // L
+label redline(1700.0) // RPM
+label intake_cfm((volume * redline) / 60.0) // CFM
+label exhaust_cfm(intake_cfm * 1.66) // CFM
+
+label intake_valve_lift(13.0)
+label exhaust_valve_lift(13.0)
+label IVO(20.0 * units.deg) //BTDC
+label IVC(48.0 * units.deg) //ABDC
+label EVO(48.0 * units.deg) //BBDC
+label EVC(20.0 * units.deg) //ATDC
+
+label intake_duration(IVO + IVC + rot180) // 270
+label exhaust_duration(EVO + EVC + rot180) // 262
+
+label ILC((-IVO + rot180 + IVC) / 2.0 + rot360)
+label ELC((rot180 - EVO + EVC + rot360) / 2.0)
+
+label con_rod_mass((5450.0 + 2013.0) / 2.0) // g
+label crank_mass(87.5) // kg
+label flywheel_mass(30.0) // kg
+
+label exhaust_delay_coeff(1.8)
+
+public node eng_distributor {
+    input wires;
+    input timing_curve;
+    input rev_limit: 1750 * units.rpm;
+    input limiter_duration: 0.0001;
+    alias output __out:
+        ignition_module(timing_curve: timing_curve, rev_limit: rev_limit, limiter_duration: limiter_duration)
+            .connect_wire(wires.wire1, rot * 0)
+            .connect_wire(wires.wire5, rot * 2)
+            .connect_wire(wires.wire3, rot * 4)
+            .connect_wire(wires.wire6, rot * 6)
+            .connect_wire(wires.wire2, rot * 8)
+            .connect_wire(wires.wire4, rot * 10)
+            .connect_wire(wires.wire7, rot * 0 + vee + rot360)
+            .connect_wire(wires.wire11, rot * 2 + vee + rot360)
+            .connect_wire(wires.wire9, rot * 4 + vee + rot360)
+            .connect_wire(wires.wire12, rot * 6 + vee + rot360)
+            .connect_wire(wires.wire8, rot * 8 + vee + rot360)
+            .connect_wire(wires.wire10, rot * 10 + vee + rot360);
+}
+
+private node wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+    output wire3: ignition_wire();
+    output wire4: ignition_wire();
+    output wire5: ignition_wire();
+    output wire6: ignition_wire();
+    output wire7: ignition_wire();
+    output wire8: ignition_wire();
+    output wire9: ignition_wire();
+    output wire10: ignition_wire();
+    output wire11: ignition_wire();
+    output wire12: ignition_wire();
+}
+
+public node intake_lobe_profile {
+    alias output __out:
+        harmonic_cam_lobe(
+            duration_at_50_thou: intake_duration,
+            gamma: 3.0,
+            lift: intake_valve_lift * units.mm,
+            steps: 100
+        );
+}
+
+public node exhaust_lobe_profile {
+    alias output __out:
+        harmonic_cam_lobe(
+            duration_at_50_thou: exhaust_duration,
+            gamma: 3.0,
+            lift: exhaust_valve_lift * units.mm,
+            steps: 100
+        );
+}
+
+private node add_lobes {
+    input base;
+    input shift: 0.0;
+    input this;
+    alias output __out: this;
+
+    this.add_lobe(base + 0 * rot * row + shift)
+    this.add_lobe(base + 4 * rot * row + shift)
+    this.add_lobe(base + 2 * rot * row + shift)
+    this.add_lobe(base + 5 * rot * row + shift)
+    this.add_lobe(base + 1 * rot * row + shift)
+    this.add_lobe(base + 3 * rot * row + shift)
+}
+
+public node camshaft_builder {
+    output intake_cam_0: _intake_cam_0;
+    output exhaust_cam_0: _exhaust_cam_0;
+
+    output intake_cam_1: _intake_cam_1;
+    output exhaust_cam_1: _exhaust_cam_1;
+
+    camshaft_parameters params(
+        advance: 0.0 * units.deg,
+        base_radius: 27.0 * units.mm
+    )
+
+    camshaft _intake_cam_0(params, lobe_profile: intake_lobe_profile())
+    camshaft _exhaust_cam_0(params, lobe_profile: exhaust_lobe_profile())
+    
+    camshaft _intake_cam_1(params, lobe_profile: intake_lobe_profile())
+    camshaft _exhaust_cam_1(params, lobe_profile: exhaust_lobe_profile())
+
+    _intake_cam_0.add_lobes(ILC)
+    _exhaust_cam_0.add_lobes(ELC)
+
+    _intake_cam_1.add_lobes(ILC, vee + rot360)
+    _exhaust_cam_1.add_lobes(ELC, vee + rot360)
+}
+
+private node add_flow_sample {
+    input lift;
+    input flow;
+    input this;
+    alias output __out: this;
+
+    this.add_sample(lift * units.mm, k_28inH2O(flow))
+}
+
+public node head {
+    input intake_camshaft;
+    input exhaust_camshaft;
+    input flip_display: false;
+    
+    alias output __out: head;
+    
+    // port_flow.py v0.2
+    // intake H: 54.0 L: 13.0 N: 2.0
+    // exhaust H: 50.0 L: 13.0 N: 2.0
+    // intake port area: 3893.376 mm2; saturated lift: 11.709 mm
+    // exhaust port area: 3337.942 mm2; saturated lift: 10.842 mm
+    // cylinder volume: 3180.863 cc; engine volume: 38170.351 cc 2329.307 ci
+    // 32 harmonic intake runner length: 28.971 cm; diameter: 5.259 cm
+    // primary length: 432.647 cm, area: 14.338 cm2, diameter: 4.273 cm
+    // collector diameter: 7.400 cm, area: 43.013 cm2
+    // target power: 1530 RPM, torque: 1010 RPM
+    function intake_flow(1.300 * units.mm)
+    intake_flow
+        .add_flow_sample(0.0, 0.0)
+        .add_flow_sample(1.300, 87.476)
+        .add_flow_sample(2.600, 157.126)
+        .add_flow_sample(3.900, 220.049)
+        .add_flow_sample(5.200, 278.602)
+        .add_flow_sample(6.500, 333.906)
+        .add_flow_sample(7.800, 386.622)
+        .add_flow_sample(9.100, 437.184)
+        .add_flow_sample(10.400, 485.904)
+        .add_flow_sample(11.700, 533.012)
+        .add_flow_sample(13.000, 534.103)
+
+    function exhaust_flow(1.300 * units.mm)
+    exhaust_flow
+        .add_flow_sample(0.0, 0.0)
+        .add_flow_sample(1.300, 80.080)
+        .add_flow_sample(2.600, 143.654)
+        .add_flow_sample(3.900, 201.000)
+        .add_flow_sample(5.200, 254.300)
+        .add_flow_sample(6.500, 304.591)
+        .add_flow_sample(7.800, 352.486)
+        .add_flow_sample(9.100, 398.387)
+        .add_flow_sample(10.400, 442.581)
+        .add_flow_sample(11.700, 457.676)
+        .add_flow_sample(13.000, 458.436)
+
+    cylinder_head head(
+        chamber_volume: (circle_area(bore / 2.0) * stroke / compression_ratio) / 1000.0 * units.cc,
+        intake_runner_volume: 629.355 * units.cc,
+        intake_runner_cross_section_area: 21.724 * units.cm2,
+        exhaust_runner_volume: 209.785 * units.cc,
+        exhaust_runner_cross_section_area: 14.338 * units.cm2,
+
+        intake_port_flow: intake_flow,
+        exhaust_port_flow: exhaust_flow,
+        intake_camshaft: intake_camshaft,
+        exhaust_camshaft: exhaust_camshaft,
+        flip_display: flip_display
+    )
+}
+
+public node eng {
+    alias output __out: engine;
+
+    engine engine(
+        name: "D12 A",
+        starter_torque: 700 * units.Nm,
+        starter_speed: 150 * units.rpm,
+        redline: redline * units.rpm,
+        fuel: fuel(
+            molecular_mass: 71.0 * units.g,
+            energy_density: 45.5 * units.kJ / units.g,
+            density: 0.870 * units.kg / units.L,
+            molecular_afr: 14.5,
+            max_turbulence_effect: 4.0,
+            max_dilution_effect: 10.0,
+            burning_efficiency_randomness: 0.1,
+            max_burning_efficiency: 0.97
+            ),
+        throttle_gamma: 1.6,
+        jitter: 0.5,
+        noise: 0.3,
+        hf_gain: 0.002,
+        simulation_frequency: 8000,
+        dyno_min_speed: 500 * units.rpm
+    )
+
+    wires wires()
+
+    connecting_rod_parameters master_rod_params(
+        mass: con_rod_mass * units.g,
+        moment_of_inertia: rod_moment_of_inertia(
+            mass: con_rod_mass * units.g,
+            length: con_rod * units.mm
+        ),
+        center_of_mass: 0.0,
+        slave_throw: slave_rod_throw * units.mm,
+        length: con_rod * units.mm
+    )
+
+    connecting_rod_parameters slave_rod_params(
+        mass: con_rod_mass * 0.5 * units.g,
+        moment_of_inertia: rod_moment_of_inertia(
+            mass: con_rod_mass * 0.5 * units.g,
+            length: s_con_rod * units.mm
+        ),
+        center_of_mass: 0.0,
+        length: s_con_rod * units.mm
+    )
+
+    label crank_moment(disk_moment_of_inertia(mass: crank_mass * units.kg, radius: (stroke / 2.0) * units.mm))
+    label flywheel_moment(disk_moment_of_inertia(mass: flywheel_mass * units.kg, radius: (stroke * 3.5) * units.mm))
+    label other_moment(disk_moment_of_inertia(mass: 1 * units.kg, radius: 1.0 * units.cm))
+
+    crankshaft c0(
+        throw: (stroke / 2.0) * units.mm,
+        flywheel_mass: flywheel_mass * units.kg,
+        mass: crank_mass * units.kg,
+        friction_torque: 20.0 * units.Nm,
+        moment_of_inertia: crank_moment + flywheel_moment + other_moment,
+        position_x: 0.0,
+        position_y: 0.0,
+        tdc: 0.0
+    )
+
+    rod_journal rj0(angle: rot * 0 + rot90 + vee / 2)
+    rod_journal rj1(angle: rot * 8 + rot90 + vee / 2)
+    rod_journal rj2(angle: rot * 4 + rot90 + vee / 2)
+    rod_journal rj3(angle: rot * 10 + rot90 + vee / 2)
+    rod_journal rj4(angle: rot * 2 + rot90 + vee / 2)
+    rod_journal rj5(angle: rot * 6 + rot90 + vee / 2)
+
+    // label s_rod_angle(-67.0 * units.deg)
+    // rod_journal sj0(angle: s_rod_angle)
+    // rod_journal sj1(angle: s_rod_angle)
+    // rod_journal sj2(angle: s_rod_angle)
+    // rod_journal sj3(angle: s_rod_angle)
+    // rod_journal sj4(angle: s_rod_angle)
+    // rod_journal sj5(angle: s_rod_angle)
+    
+    connecting_rod mcr0(master_rod_params)
+    connecting_rod mcr1(master_rod_params)
+    connecting_rod mcr2(master_rod_params)
+    connecting_rod mcr3(master_rod_params)
+    connecting_rod mcr4(master_rod_params)
+    connecting_rod mcr5(master_rod_params)
+
+    // mcr0.add_slave_journal(sj0)
+    // mcr1.add_slave_journal(sj1)
+    // mcr2.add_slave_journal(sj2)
+    // mcr3.add_slave_journal(sj3)
+    // mcr4.add_slave_journal(sj4)
+    // mcr5.add_slave_journal(sj5)
+    
+    c0
+        .add_rod_journal(rj0)
+        .add_rod_journal(rj1)
+        .add_rod_journal(rj2)
+        .add_rod_journal(rj3)
+        .add_rod_journal(rj4)
+        .add_rod_journal(rj5)
+
+    piston_parameters piston_params(
+        mass: 2370.0 * units.g,
+        blowby: k_28inH2O(0.1),
+        compression_height: compression_height,
+        wrist_pin_position: 0.0,
+        displacement: 0.0
+    )
+
+    cylinder_bank_parameters bank_params(
+        bore: bore * units.mm,
+        deck_height: (con_rod + stroke / 2.0) * units.mm + compression_height
+    )
+
+    label exhaust_crossection_area(43.013 * 2.0) // cm2
+
+    label exhaust_pipe_length_0(400.0) // cm
+    label exhaust_volume_0(exhaust_crossection_area * exhaust_pipe_length_0 / 100.0) // Litres
+    
+    label spacing_factor(1.173)
+    label flange_density(1.0 * exhaust_delay_coeff)
+    label primary_tube_length(432.647)
+
+    intake intake(
+        plenum_volume: 8.761 * units.L,
+        plenum_cross_section_area: 130.342 * units.cm2,
+        runner_length: 28.971 * units.cm,
+        intake_flow_rate: k_carb(intake_cfm * 0.5),
+        idle_flow_rate: k_carb(0.1),
+        idle_throttle_plate_position: 0.977,
+        runner_flow_rate: k_carb(intake_cfm / (cyl / 2.0) * 0.5),
+        velocity_decay: 0.05
+    )
+    
+    exhaust_system_parameters es_params0(
+        outlet_flow_rate: k_carb(exhaust_cfm * 0.5),
+        collector_cross_section_area: exhaust_crossection_area * units.cm2,
+        length: exhaust_pipe_length_0 * units.cm,
+        primary_tube_length: primary_tube_length * units.cm,
+        primary_flow_rate: k_carb(exhaust_cfm / (cyl / 2.0) * 0.5),
+        velocity_decay: 1.0,
+        volume: (exhaust_volume_0 + 50.0) * units.L
+    )
+
+    exhaust_system exhaust0(es_params0, impulse_response: ir_lib.default_0, audio_volume: 5.0)
+ 
+    cylinder_bank b0(bank_params, angle: vee / 2)
+    cylinder_bank b1(bank_params, angle: -vee / 2)
+    
+    label sh((100.0 / exhaust_delay_coeff) * units.cm)
+    label pl0 ((6.0 * bore * spacing_factor / flange_density) * units.mm)
+    label pl1 ((5.0 * bore * spacing_factor / flange_density) * units.mm)
+    label pl2 ((4.0 * bore * spacing_factor / flange_density) * units.mm)
+    label pl3 ((3.0 * bore * spacing_factor / flange_density) * units.mm)
+    label pl4 ((2.0 * bore * spacing_factor / flange_density) * units.mm)
+    label pl5 ((1.0 * bore * spacing_factor / flange_density) * units.mm)
+
+    b0
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr0,
+            rod_journal: rj0,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl0,
+            ignition_wire: wires.wire1
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr1,
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl1,
+            ignition_wire: wires.wire2
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr2,
+            rod_journal: rj2,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl2,
+            ignition_wire: wires.wire3
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr3,
+            rod_journal: rj3,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl3,
+            ignition_wire: wires.wire4
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr4,
+            rod_journal: rj4,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl3,
+            ignition_wire: wires.wire5
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr5,
+            rod_journal: rj5,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl5,
+            ignition_wire: wires.wire6
+        )
+        
+    b1
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr0,
+            rod_journal: rj0,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl0 + sh,
+            ignition_wire: wires.wire7
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr1,
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl1 + sh,
+            ignition_wire: wires.wire8
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr2,
+            rod_journal: rj2,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl2 + sh,
+            ignition_wire: wires.wire9
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr3,
+            rod_journal: rj3,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl3 + sh,
+            ignition_wire: wires.wire10
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr4,
+            rod_journal: rj4,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl4 + sh,
+            ignition_wire: wires.wire11
+        )
+        .add_cylinder(
+            piston: piston(piston_params),
+            connecting_rod: mcr5,
+            rod_journal: rj5,
+            intake: intake,
+            exhaust_system: exhaust0,
+            primary_length: pl5 + sh,
+            ignition_wire: wires.wire12
+        )
+
+
+    engine
+        .add_cylinder_bank(b0)
+        .add_cylinder_bank(b1)
+
+    engine.add_crankshaft(c0)
+
+    camshaft_builder camshaft()
+
+    b0.set_cylinder_head (
+        head(
+            intake_camshaft: camshaft.intake_cam_0,
+            exhaust_camshaft: camshaft.exhaust_cam_0,
+            flip_display: true
+        )
+    )
+    b1.set_cylinder_head (
+        head(
+            intake_camshaft: camshaft.intake_cam_1,
+            exhaust_camshaft: camshaft.exhaust_cam_1
+        )
+    )
+
+    // ignition_timing.py v0.1 r = 1.25
+    function timing_curve(1000 * units.rpm)
+    timing_curve
+        .add_sample(0000 * units.rpm, 8.0 * units.deg)
+        .add_sample(0500 * units.rpm, 10.0 * units.deg)
+        .add_sample(1000 * units.rpm, 12.5 * units.deg)
+        .add_sample(1500 * units.rpm, 15.6 * units.deg)
+        .add_sample(2000 * units.rpm, 19.5 * units.deg)
+
+    engine.add_ignition_module(
+        eng_distributor(
+            wires: wires,
+            timing_curve: timing_curve
+        ))
+}
+
+// МАЗ-525
+public node veh {
+    alias output __out: vehicle;
+
+    label car_mass(45000) // 24380 empty; 49520 full
+
+    vehicle vehicle(
+        mass: car_mass * units.kg,
+        drag_coefficient: 0.63,
+        cross_sectional_area: (3220 * units.mm) * (3675 * units.mm),
+        diff_ratio: 20.496,
+        tire_radius: (1676.4 / 2) * units.mm, // 17,00 - 32
+        rolling_resistance: 0.012 * car_mass * 9.81
+        )
+}
+
+// МАЗ-525
+private node trn {
+    alias output __out:
+        transmission(
+            max_clutch_torque: 2500 * units.Nm,
+            max_clutch_flex: 4 * units.deg,
+            limit_clutch_flex: true,
+            clutch_stiffness: 150 * units.Nm / units.deg,
+            clutch_damping: 1.0,
+            simulate_flex: true
+        )
+        .add_gear(7.14)
+        .add_gear(3.53)
+        .add_gear(1.88)
+        .add_gear(1.00)
+        .add_gear(0.72);
+}
+
+run(
+    engine: eng(),
+    transmission: trn(),
+    vehicle: veh()
+)
