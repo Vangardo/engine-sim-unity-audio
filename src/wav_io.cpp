@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Vangardo
+// SPDX-License-Identifier: MIT
+
 #include "wav_io.h"
 
 #include <algorithm>
@@ -132,4 +135,3 @@ void wav_io::writeMono16(
     writeU32(output, dataBytes);
     output.write(reinterpret_cast<const char *>(samples.data()), dataBytes);
 }
-

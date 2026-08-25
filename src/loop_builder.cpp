@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Vangardo
+// SPDX-License-Identifier: MIT
+
 #include "loop_builder.h"
 
 #include <algorithm>
@@ -111,4 +114,3 @@ SeamlessLoop buildSeamlessLoop(
     result.score = std::clamp(1.0 - bestError * 1.8 - result.seamError, 0.0, 1.0);
     return result;
 }
-

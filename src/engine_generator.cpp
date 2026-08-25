@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Vangardo
+// SPDX-License-Identifier: MIT
+
 #include "engine_generator.h"
 
 #include "compiler.h"

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Vangardo
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include <cstdint>
@@ -15,4 +18,3 @@ SeamlessLoop buildSeamlessLoop(
     const std::vector<int16_t> &source,
     int sampleRate,
     double rpm);
-

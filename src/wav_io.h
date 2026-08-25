@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Vangardo
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include <cstdint>
@@ -18,4 +21,3 @@ void writeMono16(
     const std::vector<int16_t> &samples);
 
 } // namespace wav_io
-

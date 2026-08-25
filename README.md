@@ -6,9 +6,13 @@ It exists to remove the repetitive part of engine audio work. Instead of recordi
 
 > This is an offline content-build tool. It does not run Engine Simulator inside Unity and has no runtime CPU cost.
 
-## Credit
+## Credit and authorship
 
-This tool is built on the open-source [Engine Simulator](https://github.com/ange-yaghi/engine-sim) by **AngeTheGreat (Ange Yaghi)**. It vendors a pinned, headless-compatible copy of that runtime and adds the offline capture, seamless-loop construction, manifest, and Unity-oriented export workflow around it. Engine Simulator is the foundation that makes the generated engine sound possible.
+This tool is built on the open-source [Engine Simulator](https://github.com/ange-yaghi/engine-sim) by **AngeTheGreat (Ange Yaghi)**. The Engine Simulator runtime in `ThirdParty/engine-sim-runtime` is his work and is kept under its original MIT license with his copyright intact.
+
+The offline audio-bank generator, seamless-loop processing, manifest-driven automation, Unity-oriented export workflow, documentation, and repository scaffolding are original work by **Vangardo**. This repository does not claim that Vangardo created Engine Simulator. It builds on Engine Simulator to solve the separate problem of producing game-ready audio banks automatically.
+
+See [NOTICE.md](NOTICE.md) for the exact attribution and file boundaries.
 
 ## What it produces
 
