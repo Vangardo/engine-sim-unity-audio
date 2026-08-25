@@ -6,6 +6,10 @@ It exists to remove the repetitive part of engine audio work. Instead of recordi
 
 > This is an offline content-build tool. It does not run Engine Simulator inside Unity and has no runtime CPU cost.
 
+## Credit
+
+This tool is built on the open-source [Engine Simulator](https://github.com/ange-yaghi/engine-sim) by **AngeTheGreat (Ange Yaghi)**. It vendors a pinned, headless-compatible copy of that runtime and adds the offline capture, seamless-loop construction, manifest, and Unity-oriented export workflow around it. Engine Simulator is the foundation that makes the generated engine sound possible.
+
 ## What it produces
 
 For every engine in `engine-banks.json`, the generator creates:
@@ -108,7 +112,7 @@ docs/                        Background and technical notes
 
 ## Third-party software and licensing
 
-The included Engine Simulator runtime is from [AngeTheGreat/engine-sim](https://github.com/ange-yaghi/engine-sim), pinned at commit `85f7c3b959a908ed5232ede4f1a4ac7eafe6b630`, and remains under its MIT license in `ThirdParty/engine-sim-runtime/LICENSE`. Local headless-only changes are documented in [ThirdParty/PATCHES.md](ThirdParty/PATCHES.md).
+The included Engine Simulator runtime is from [AngeTheGreat/engine-sim](https://github.com/ange-yaghi/engine-sim), created by AngeTheGreat (Ange Yaghi), pinned at commit `85f7c3b959a908ed5232ede4f1a4ac7eafe6b630`, and remains under its MIT license in `ThirdParty/engine-sim-runtime/LICENSE`. Its copyright is preserved in this repository's [LICENSE](LICENSE) and vendor license. Local headless-only changes are documented in [ThirdParty/PATCHES.md](ThirdParty/PATCHES.md).
 
 The generator code and repository scaffolding are MIT licensed. Engine definitions can carry their own authorship and terms, so confirm that you may redistribute any preset before publishing it with a game.
 
