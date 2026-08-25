@@ -1,10 +1,17 @@
 # Engine Sim Unity Audio
 
+[![Build and probe](https://github.com/Vangardo/engine-sim-unity-audio/actions/workflows/build-and-probe.yml/badge.svg)](https://github.com/Vangardo/engine-sim-unity-audio/actions/workflows/build-and-probe.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Turn an [Engine Simulator](https://github.com/ange-yaghi/engine-sim) preset into a small, game-ready bank of seamless engine loops. The generator runs offline on Windows, captures a configurable RPM/load grid, finds clean four-stroke loop boundaries, and writes WAV files plus JSON metadata that a Unity project can import directly.
 
 It exists to remove the repetitive part of engine audio work. Instead of recording a simulator window and cutting every RPM by hand, define the engine once and regenerate the whole bank whenever its sound or RPM range changes.
 
 > This is an offline content-build tool. It does not run Engine Simulator inside Unity and has no runtime CPU cost.
+
+## Project status
+
+**v0.1.0** is the first public release. It is ready for Windows-based content pipelines and includes five working example presets. The generator is intentionally focused on offline WAV-bank production; runtime playback and blending remain the responsibility of the host game or audio middleware.
 
 ## Credit and authorship
 
@@ -126,4 +133,4 @@ Read [From Engine Simulation to Game-Ready Audio](docs/from-engine-simulation-to
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep third-party runtime changes narrowly scoped, document their purpose in `ThirdParty/PATCHES.md`, and run the build plus probe commands before opening a pull request.
+Issues and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please keep third-party runtime changes narrowly scoped, document their purpose in `ThirdParty/PATCHES.md`, and run the build plus probe commands before opening a pull request.
