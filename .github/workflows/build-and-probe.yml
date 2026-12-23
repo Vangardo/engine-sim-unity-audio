@@ -10,8 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure and build
-        shell: pwsh
-        run: .\Build-Generator.ps1 -CleanConfigure
+        run: |
+          cmake -S . -B build/headless
+          cmake --build build/headless --config Release
       - name: Probe bundled presets
-        shell: pwsh
-        run: .\Generate-All.ps1 -ProbeOnly
+        run: python generate_all.py --probe-only

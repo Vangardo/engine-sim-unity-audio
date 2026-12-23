@@ -3,7 +3,7 @@
 [![Build and probe](https://github.com/Vangardo/engine-sim-unity-audio/actions/workflows/build-and-probe.yml/badge.svg)](https://github.com/Vangardo/engine-sim-unity-audio/actions/workflows/build-and-probe.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Turn an [Engine Simulator](https://github.com/ange-yaghi/engine-sim) preset into a small, game-ready bank of seamless engine loops. The generator runs offline on Windows, captures a configurable RPM/load grid, finds clean four-stroke loop boundaries, and writes WAV files plus JSON metadata that a Unity project can import directly.
+Turn an [Engine Simulator](https://github.com/ange-yaghi/engine-sim) preset into a small, game-ready bank of seamless engine loops. The generator runs offline, captures a configurable RPM/load grid, finds clean four-stroke loop boundaries, and writes WAV files plus JSON metadata that a Unity project can import directly.
 
 It exists to remove the repetitive part of engine audio work. Instead of recording a simulator window and cutting every RPM by hand, define the engine once and regenerate the whole bank whenever its sound or RPM range changes.
 
@@ -36,33 +36,37 @@ The default manifest creates seven RPM rows and three load columns (`0.0`, `0.45
 
 ### Prerequisites
 
-- Windows 10 or 11
-- Visual Studio 2022 with **Desktop development with C++**
-- CMake 3.20 or newer, available on `PATH`
+- CMake 3.20 or newer
+- A C++17 compiler (Visual Studio 2022 with **Desktop development with C++**, GCC, or Clang)
+- Python 3
+- On non-Windows platforms: `flex` (with C++ headers, e.g. `libfl-dev` on Debian/Ubuntu) and `bison` (on Windows the repository bundles WinFlexBison and CMake picks it automatically)
 
-The repository includes the small Windows WinFlexBison runtime needed to build the parser and a pinned, headless Engine Simulator runtime. No Unity installation is required to generate audio.
+No Unity installation is required to generate audio.
 
 ### Build and probe the bundled presets
 
-Open PowerShell in the repository root:
+Configure and build directly with CMake (single-config generators default to `Release` automatically):
 
-```powershell
-& .\Build-Generator.ps1
-& .\Generate-All.ps1 -ProbeOnly
+```bash
+cmake -S . -B build/headless
+cmake --build build/headless --config Release
+python3 generate_all.py --probe-only
 ```
 
-`-ProbeOnly` compiles every preset and reports the engine name, cylinder count, redline, and simulation rate. It is the quickest way to validate a new preset without creating WAV files.
+On Windows, substitute `python` if `python3` is not on `PATH`.
+
+`--probe-only` compiles every preset and reports the engine name, cylinder count, redline, and simulation rate. It is the quickest way to validate a new preset without creating WAV files.
 
 ### Generate a bank
 
-```powershell
-& .\Generate-All.ps1
+```bash
+python3 generate_all.py
 ```
 
-Output goes to `GeneratedBanks` by default. Choose another location, including a Unity project's audio folder, with `-OutputRoot`:
+Output goes to `GeneratedBanks` by default. Choose another location, including a Unity project's audio folder, with `--output-root`:
 
-```powershell
-& .\Generate-All.ps1 -ModuleId engine_h2 -OutputRoot 'D:\MyUnityGame\Assets\Audio\GeneratedEngineBanks'
+```bash
+python3 generate_all.py --module-id engine_h2 --output-root /path/to/MyUnityGame/Assets/Audio/GeneratedEngineBanks
 ```
 
 When an existing bank is regenerated, unreferenced WAV files are removed safely so a deleted RPM or load state cannot remain in the folder.
@@ -96,7 +100,7 @@ To add an engine:
 
 1. Put an Engine Simulator `.mr` file in `Presets`.
 2. Add an engine object to `engine-banks.json` with a unique `moduleId`.
-3. Run `Generate-All.ps1 -ProbeOnly` until the preset compiles cleanly.
+3. Run `python3 generate_all.py --probe-only` until the preset compiles cleanly.
 4. Generate the bank and audition the loops. Adjust the preset, RPM points, capture duration, or loads as needed.
 
 `idleRpm` and `rpms` are optional. If omitted, the tool measures idle after startup and builds a rounded, near-redline grid automatically. Use explicit values when a gameplay design needs exact points.
@@ -115,9 +119,8 @@ Presets/                     Editable example engine definitions
 SourcePresets/               Untouched source versions of imported presets
 ThirdParty/engine-sim-runtime/  Pinned Engine Simulator headless runtime
 engine-banks.json            Audio-bank manifest
-Build-Generator.ps1          CMake/Visual Studio build entry point
-Generate-All.ps1             Manifest-driven generation entry point
-Prune-StaleBanks.ps1         Removes obsolete generated WAV files
+generate_all.py              Cross-platform manifest-driven generation entry point
+prune_stale_banks.py         Removes obsolete generated WAV files
 docs/                        Background and technical notes
 ```
 
