@@ -11,6 +11,7 @@
 #include "ir_unary_operator.h"
 
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace piranha {
@@ -125,11 +126,23 @@ namespace piranha {
         const ChannelType *resolveChannelType(const std::string &builtinName) const;
 
         template <typename NativeType>
-        std::string getLiteralBuiltinName() const { return ""; }
-        template<> std::string getLiteralBuiltinName<piranha::native_bool>() const { return *m_literalRules.lookup(LiteralType::Boolean); }
-        template<> std::string getLiteralBuiltinName<piranha::native_string>() const  { return *m_literalRules.lookup(LiteralType::String); }
-        template<> std::string getLiteralBuiltinName<piranha::native_int>() const  { return *m_literalRules.lookup(LiteralType::Integer); }
-        template<> std::string getLiteralBuiltinName<piranha::native_float>() const { return *m_literalRules.lookup(LiteralType::Float); }
+        std::string getLiteralBuiltinName() const {
+            if constexpr (std::is_same_v<NativeType, piranha::native_bool>) {
+                return *m_literalRules.lookup(LiteralType::Boolean);
+            }
+            else if constexpr (std::is_same_v<NativeType, piranha::native_string>) {
+                return *m_literalRules.lookup(LiteralType::String);
+            }
+            else if constexpr (std::is_same_v<NativeType, piranha::native_int>) {
+                return *m_literalRules.lookup(LiteralType::Integer);
+            }
+            else if constexpr (std::is_same_v<NativeType, piranha::native_float>) {
+                return *m_literalRules.lookup(LiteralType::Float);
+            }
+            else {
+                return "";
+            }
+        }
 
         bool checkConversion(const ChannelType *input, const ChannelType *output) const;
         Node *generateConversion(const ChannelType *input, const ChannelType *output);

@@ -17,6 +17,8 @@
 #include "fundamental_types.h"
 #include "memory_tracker.h"
 
+#include <type_traits>
+
 namespace piranha {
 
     class IrNode;
@@ -45,30 +47,32 @@ namespace piranha {
         }
 
         template <typename _T>
-        const _T validateData(const _T &data, bool recordErrors = false) { return data; }
-
-        template <>
-        const piranha::native_string validateData<piranha::native_string>(const piranha::native_string &data, bool recordErrors) {
-            piranha::native_string res;
-            piranha::native_string::const_iterator it = data.begin();
-            while (it != data.end()) {
-                char c = *it++;
-                if (c == '\\' && it != data.end()) {
-                    switch (*it++) {
-                    case '\\':
-                        c = '\\'; break;
-                    case 'n':
-                        c = '\n'; break;
-                    case 't': c = '\t'; break;
-                    default:
-                        // Invalid escape sequence
-                        continue;
+        const _T validateData(const _T &data, bool recordErrors = false) {
+            if constexpr (std::is_same_v<_T, piranha::native_string>) {
+                piranha::native_string res;
+                piranha::native_string::const_iterator it = data.begin();
+                while (it != data.end()) {
+                    char c = *it++;
+                    if (c == '\\' && it != data.end()) {
+                        switch (*it++) {
+                        case '\\':
+                            c = '\\'; break;
+                        case 'n':
+                            c = '\n'; break;
+                        case 't': c = '\t'; break;
+                        default:
+                            // Invalid escape sequence
+                            continue;
+                        }
                     }
+                    res += c;
                 }
-                res += c;
-            }
 
-            return res;
+                return res;
+            }
+            else {
+                return data;
+            }
         }
 
         std::string valueToString() const {
