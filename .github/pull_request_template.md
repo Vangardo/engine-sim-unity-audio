@@ -4,8 +4,8 @@ Describe the problem and the change.
 
 ## Verification
 
-- [ ] `Build-Generator.ps1` succeeds.
-- [ ] `Generate-All.ps1 -ProbeOnly` succeeds.
+- [ ] `cmake -S . -B build/headless && cmake --build build/headless --config Release` succeeds.
+- [ ] `python3 generate_all.py --probe-only` succeeds.
 - [ ] Documentation and attribution notices are updated when needed.
 - [ ] Generated output, build artifacts, and unrelated files are not included.
 

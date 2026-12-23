@@ -13,7 +13,7 @@ It is included under the MIT License. Its original license is preserved at `Thir
 The code and materials outside the Engine Simulator vendor directory that implement the offline audio-bank workflow are original work by **Vangardo**:
 
 - `src/`: command-line generator, offline capture coordination, WAV I/O, and seamless-loop builder
-- `Build-Generator.ps1`, `Generate-All.ps1`, and `Prune-StaleBanks.ps1`: Windows build and generation automation
+- `generate_all.py` and `prune_stale_banks.py`: cross-platform generation and stale-bank pruning automation
 - `CMakeLists.txt`, `engine-banks.json`, documentation, repository configuration, and CI workflow
 
 Copyright 2026 Vangardo

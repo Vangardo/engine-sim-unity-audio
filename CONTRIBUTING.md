@@ -5,8 +5,8 @@ Thanks for helping improve Engine Sim Unity Audio.
 ## Before opening an issue
 
 - Search existing issues first.
-- For a build or generation problem, run `Generate-All.ps1 -ProbeOnly` and include the relevant non-sensitive output.
-- Include the preset name, entry function, Windows version, Visual Studio version, and CMake version when they matter.
+- For a build or generation problem, run `python3 generate_all.py --probe-only` and include the relevant non-sensitive output.
+- Include the preset name, entry function, OS, compiler version, and CMake version when they matter.
 
 ## Pull requests
 
@@ -14,9 +14,10 @@ Thanks for helping improve Engine Sim Unity Audio.
 2. Keep generated output, `build`, and `bin` out of commits.
 3. Run the checks below before opening the pull request:
 
-   ```powershell
-   & .\Build-Generator.ps1
-   & .\Generate-All.ps1 -ProbeOnly
+   ```bash
+   cmake -S . -B build/headless
+   cmake --build build/headless --config Release
+   python3 generate_all.py --probe-only
    ```
 
 4. Explain the problem, the approach, and how you verified the change.

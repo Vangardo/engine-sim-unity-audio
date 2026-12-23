@@ -16,7 +16,14 @@ headless generator:
 - remove a stale assertion and an eight-cylinder scratch array which overflowed on V10/V12 presets.
 - complete headless cleanup for the synthesizer and dynamometer buffers;
 - replace Piranha's Boost.Filesystem-only path wrapper with C++17 `std::filesystem` so the
-  headless tool has no system-wide Boost dependency.
+  headless tool has no system-wide Boost dependency;
+- make Engine Simulator, Piranha, and SCS headers/sources compile cleanly under standard C++17
+  (GCC/Clang)
+  (replace `extern constexpr` with `inline constexpr`, replace MSVC `unsigned __int64` and
+  in-class explicit specializations with standard C++17, drop duplicate backslash includes,
+  qualify shadowed member types and `std::fpclassify`, add missing `<cstring>`/`<cstdlib>`
+  includes, fix `channel_types.h` storage class and `object_reference_node.h` parameter shadow,
+  and provide explicit `GasSystem::Mix` defaults).
 
 The GUI application is not compiled or shipped. See the upstream repository for the complete
 interactive Engine Simulator application.

@@ -1,6 +1,8 @@
 #include "../include/audio_buffer.h"
 
 #include <assert.h>
+#include <cstdlib>
+#include <cstring>
 
 AudioBuffer::AudioBuffer() {
     m_writePointer = 0;

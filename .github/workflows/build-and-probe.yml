@@ -10,8 +10,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure and build
-        shell: pwsh
-        run: .\Build-Generator.ps1 -CleanConfigure
+        run: |
+          cmake -S . -B build/headless
+          cmake --build build/headless --config Release
       - name: Probe bundled presets
-        shell: pwsh
-        run: .\Generate-All.ps1 -ProbeOnly
+        run: python generate_all.py --probe-only
+
+  linux-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake flex libfl-dev bison g++ python3
+      - name: Configure and build
+        run: |
+          cmake -S . -B build/headless
+          cmake --build build/headless --config Release
+      - name: Probe bundled presets
+        run: python3 generate_all.py --probe-only

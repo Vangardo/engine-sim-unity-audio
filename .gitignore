@@ -6,3 +6,4 @@
 /ThirdParty/win_flex_bison-*.zip
 *.user
 *.vcxproj.user
+__pycache__/
