@@ -431,6 +431,8 @@ int runGenerator(const GeneratorOptions &sourceOptions) {
         }
     }
 
+    // Return to unloaded idle before cutting ignition so shutdown doesn't start from max RPM/load.
+    session.render(options.stabilizeSeconds, 0.0, true, false, true, idleRpm);
     std::cout << "CAPTURE_SHUTDOWN\n";
     std::vector<int16_t> shutdown = session.render(
         3.0, 0.0, false, false, false, 0.0);
